@@ -6,8 +6,8 @@ A fully playable UNO card game inside Telegram — no external images, no assets
 
 | Layer | Tech | Deploy |
 |---|---|---|
-| Frontend | React + TypeScript + Vite | Vercel (free) |
-| Backend | Python FastAPI + python-telegram-bot | Railway |
+| Frontend | React + TypeScript + Vite static site | Render (free) |
+| Backend | Python FastAPI + python-telegram-bot | Render (free) |
 
 ## Features
 
@@ -51,46 +51,32 @@ A fully playable UNO card game inside Telegram — no external images, no assets
 1. Message [@BotFather](https://t.me/BotFather) → `/newbot`
 2. Copy the `BOT_TOKEN`
 
-### 2. Deploy Frontend → Vercel
+### 2. Deploy everything → Render
 
-1. Push this repo to GitHub
-2. On [vercel.com](https://vercel.com) → New Project → import repo
-3. Set **Root Directory** to `frontend`
-4. Add environment variable:
-   - `VITE_BACKEND_WS_URL` = `wss://your-backend.railway.app` *(fill in after step 3)*
-5. Deploy → copy the Vercel URL (e.g. `https://uno-tg-game.vercel.app`)
+The repo includes `render.yaml` which defines **both** services. Render deploys them together.
 
-### 3. Deploy Backend → Render (free)
+1. Go to [render.com](https://render.com) → **New** → **Blueprint**
+2. Connect your GitHub repo — Render reads `render.yaml` automatically
+3. Set environment variables for each service:
 
-The repo includes a `render.yaml` — Render picks it up automatically.
-
-1. Go to [render.com](https://render.com) → **New** → **Web Service**
-2. Connect your GitHub repo
-3. Render auto-detects `render.yaml` and pre-fills everything
-4. Add the three environment variables (Dashboard → Environment):
+   **uno-tg-game-backend:**
    - `BOT_TOKEN` = your Telegram bot token
-   - `WEBAPP_URL` = your Vercel frontend URL (from step 2)
-   - `WEBHOOK_URL` = the Render URL for this service  
-     (shown as `https://uno-tg-game-backend.onrender.com` or similar)
-5. Click **Deploy**
+   - `WEBAPP_URL` = `https://uno-tg-game-frontend.onrender.com` *(adjust to your actual frontend URL)*
+   - `WEBHOOK_URL` = `https://uno-tg-game-backend.onrender.com` *(adjust to your actual backend URL)*
 
-> **Note:** Render's free tier spins down after 15 min of inactivity and takes ~30 s to wake.  
-> This is fine for a group game — the first player to open the Mini App wakes the server.
+   **uno-tg-game-frontend:**
+   - `VITE_BACKEND_WS_URL` = `wss://uno-tg-game-backend.onrender.com`
 
-> **Railway alternative:** Open your existing Railway project → **New Service** → GitHub Repo  
-> → Root Directory `backend` → add the same 3 env vars → Deploy.
+4. Click **Apply** — both services build and deploy
 
-### 4. Update Frontend Env Var
+> **Note:** Free tier sleeps after 15 min idle, wakes in ~30 s on next request.  
+> Perfectly fine for a group game — the first player opening the Mini App wakes everything up.
 
-Go back to Vercel → Settings → Environment Variables  
-Set `VITE_BACKEND_WS_URL` to `wss://your-backend.railway.app`  
-Redeploy.
-
-### 5. Configure Bot Menu Button (optional)
+### 3. Configure Bot Menu Button (optional)
 
 In BotFather:
 ```
-/setmenubutton → choose your bot → set URL → your Vercel URL
+/setmenubutton → choose your bot → set URL → https://uno-tg-game-frontend.onrender.com
 ```
 
 ## Playing
