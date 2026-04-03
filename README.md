@@ -60,26 +60,25 @@ A fully playable UNO card game inside Telegram — no external images, no assets
    - `VITE_BACKEND_WS_URL` = `wss://your-backend.railway.app` *(fill in after step 3)*
 5. Deploy → copy the Vercel URL (e.g. `https://uno-tg-game.vercel.app`)
 
-### 3. Deploy Backend → Railway (add service to existing project)
+### 3. Deploy Backend → Render (free)
 
-Railway's free tier limits the number of **projects**, but you can add unlimited **services** inside one project.
+The repo includes a `render.yaml` — Render picks it up automatically.
 
-1. Open your existing Railway project at [railway.app](https://railway.app)
-2. Click **New Service** → **GitHub Repo** → select this repo
-3. In the service settings set **Root Directory** to `backend`
-4. Railway auto-detects `railway.json` and uses it — no extra config needed
-5. Add environment variables (service → Variables tab):
+1. Go to [render.com](https://render.com) → **New** → **Web Service**
+2. Connect your GitHub repo
+3. Render auto-detects `render.yaml` and pre-fills everything
+4. Add the three environment variables (Dashboard → Environment):
    - `BOT_TOKEN` = your Telegram bot token
-   - `WEBAPP_URL` = your Vercel frontend URL
-   - `WEBHOOK_URL` = the public domain Railway assigns this service  
-     (Settings → Networking → Generate Domain, looks like `xxx.up.railway.app`)
-6. Deploy
+   - `WEBAPP_URL` = your Vercel frontend URL (from step 2)
+   - `WEBHOOK_URL` = the Render URL for this service  
+     (shown as `https://uno-tg-game-backend.onrender.com` or similar)
+5. Click **Deploy**
 
-> **Alternative — Render (also free):**  
-> [render.com](https://render.com) → New Web Service → connect repo → Root Directory `backend`  
-> Build command: `pip install -r requirements.txt`  
-> Start command: `uvicorn server:app --host 0.0.0.0 --port $PORT`  
-> Free tier sleeps after 15 min idle but spins back up on the next request.
+> **Note:** Render's free tier spins down after 15 min of inactivity and takes ~30 s to wake.  
+> This is fine for a group game — the first player to open the Mini App wakes the server.
+
+> **Railway alternative:** Open your existing Railway project → **New Service** → GitHub Repo  
+> → Root Directory `backend` → add the same 3 env vars → Deploy.
 
 ### 4. Update Frontend Env Var
 
