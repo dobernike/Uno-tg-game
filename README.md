@@ -60,15 +60,26 @@ A fully playable UNO card game inside Telegram — no external images, no assets
    - `VITE_BACKEND_WS_URL` = `wss://your-backend.railway.app` *(fill in after step 3)*
 5. Deploy → copy the Vercel URL (e.g. `https://uno-tg-game.vercel.app`)
 
-### 3. Deploy Backend → Railway
+### 3. Deploy Backend → Railway (add service to existing project)
 
-1. On [railway.app](https://railway.app) → New Project → Deploy from GitHub repo
-2. Set **Root Directory** to `backend`
-3. Add environment variables:
+Railway's free tier limits the number of **projects**, but you can add unlimited **services** inside one project.
+
+1. Open your existing Railway project at [railway.app](https://railway.app)
+2. Click **New Service** → **GitHub Repo** → select this repo
+3. In the service settings set **Root Directory** to `backend`
+4. Railway auto-detects `railway.json` and uses it — no extra config needed
+5. Add environment variables (service → Variables tab):
    - `BOT_TOKEN` = your Telegram bot token
    - `WEBAPP_URL` = your Vercel frontend URL
-   - `WEBHOOK_URL` = your Railway backend URL (Railway provides this under Settings → Domains)
-4. Deploy
+   - `WEBHOOK_URL` = the public domain Railway assigns this service  
+     (Settings → Networking → Generate Domain, looks like `xxx.up.railway.app`)
+6. Deploy
+
+> **Alternative — Render (also free):**  
+> [render.com](https://render.com) → New Web Service → connect repo → Root Directory `backend`  
+> Build command: `pip install -r requirements.txt`  
+> Start command: `uvicorn server:app --host 0.0.0.0 --port $PORT`  
+> Free tier sleeps after 15 min idle but spins back up on the next request.
 
 ### 4. Update Frontend Env Var
 
