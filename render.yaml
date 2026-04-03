@@ -1,15 +1,31 @@
 services:
+  # ── Backend (FastAPI + Telegram bot) ────────────────────────────────────────
   - type: web
     name: uno-tg-game-backend
     runtime: python
     rootDir: backend
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn server:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
     envVars:
       - key: BOT_TOKEN
-        sync: false          # set manually in Render dashboard
+        sync: false        # set in Render dashboard
       - key: WEBAPP_URL
-        sync: false          # your Vercel frontend URL
+        sync: false        # https://uno-tg-game-frontend.onrender.com
       - key: WEBHOOK_URL
-        sync: false          # your Render service URL (auto-assigned)
-    healthCheckPath: /health
+        sync: false        # https://uno-tg-game-backend.onrender.com
+
+  # ── Frontend (React + Vite static site) ─────────────────────────────────────
+  - type: web
+    name: uno-tg-game-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_BACKEND_WS_URL
+        sync: false        # wss://uno-tg-game-backend.onrender.com
